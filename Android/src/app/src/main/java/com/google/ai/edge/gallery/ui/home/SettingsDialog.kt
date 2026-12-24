@@ -20,6 +20,7 @@ import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +62,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,11 +94,16 @@ import com.google.ai.edge.gallery.ui.modelmanager.checkAsrEngineSupport
 import com.google.ai.edge.gallery.ui.modelmanager.saveAsrEngineType
 import com.google.ai.edge.gallery.ui.theme.ThemeSettings
 import com.google.ai.edge.gallery.ui.theme.labelSmallNarrow
+import java.net.URL
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 private val THEME_OPTIONS = listOf(Theme.THEME_AUTO, Theme.THEME_LIGHT, Theme.THEME_DARK)
 
@@ -121,6 +128,9 @@ fun SettingsDialog(
   val focusRequester = remember { FocusRequester() }
   val interactionSource = remember { MutableInteractionSource() }
   var showTos by remember { mutableStateOf(false) }
+  var updateStatus by remember { mutableStateOf("Tap to check for latest Drex build") }
+  var isCheckingUpdate by remember { mutableStateOf(false) }
+  val coroutineScope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) { modelManagerViewModel.checkAsrEngineSupport() }
 
@@ -387,6 +397,68 @@ fun SettingsDialog(
                   }
                 }
               }
+            }
+          }
+
+          // Drex Updates.
+          Column(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              "Drex Updates",
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            )
+            Text(
+              updateStatus,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+              onClick = {
+                isCheckingUpdate = true
+                updateStatus = "Checking for updates..."
+                coroutineScope.launch {
+                  try {
+                    val latestName =
+                      withContext(Dispatchers.IO) {
+                        val apiUrl =
+                          Uri.Builder()
+                            .scheme("https")
+                            .authority("api.github.com")
+                            .appendEncodedPath("repos/kolachidrex/gallery/releases/latest")
+                            .build()
+                            .toString()
+                        val json = URL(apiUrl).readText()
+                        JSONObject(json).optString("name", "Unknown release")
+                      }
+                    updateStatus = "Latest: $latestName"
+                  } catch (e: Exception) {
+                    updateStatus = "Error checking updates: ${e.message ?: "Unknown error"}"
+                  } finally {
+                    isCheckingUpdate = false
+                  }
+                }
+              },
+              enabled = !isCheckingUpdate,
+            ) {
+              Text("Check for Drex Update")
+            }
+            OutlinedButton(
+              onClick = {
+                val downloadUri =
+                  Uri.Builder()
+                    .scheme("https")
+                    .authority("github.com")
+                    .appendEncodedPath(
+                      "kolachidrex/gallery/releases/latest/download/drex-latest.apk"
+                    )
+                    .build()
+                val intent = Intent(Intent.ACTION_VIEW, downloadUri)
+                context.startActivity(intent)
+              }
+            ) {
+              Text("Download Latest APK")
             }
           }
 
