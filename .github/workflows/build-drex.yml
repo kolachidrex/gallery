@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,3 +34,13 @@ jobs:
         with:
           name: drex-debug-apk
           path: Android/src/app/build/outputs/apk/debug/*.apk
+
+      - name: Publish Latest Drex APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp Android/src/app/build/outputs/apk/debug/app-debug.apk drex-latest.apk
+          gh release delete latest --yes || true
+          gh release create latest drex-latest.apk \
+            --title "Drex Latest (Build #${{ github.run_number }})" \
+            --notes "Automated Drex build #${{ github.run_number }} from commit ${{ github.sha }}"
