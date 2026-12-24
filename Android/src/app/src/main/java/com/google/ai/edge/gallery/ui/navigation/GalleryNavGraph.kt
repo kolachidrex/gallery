@@ -17,6 +17,12 @@
 package com.google.ai.edge.gallery.ui.navigation
 
 import android.content.Intent
+import android.content.Context
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.google.ai.edge.gallery.data.BuiltInTaskId
+import com.google.ai.edge.gallery.ui.drex.DREX_ADMIN_PREFS
+import com.google.ai.edge.gallery.ui.drex.DrexDrawerWrapper
+import com.google.ai.edge.gallery.ui.drex.KEY_DIRECT_CHAT_ON_LAUNCH
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -207,6 +213,44 @@ fun GalleryNavHost(
 
   // Don't keep playing a voice preview after the app leaves the foreground.
   OnAppBackgroundedEffect { modelManagerViewModel.stopActiveVoicePreview() }
+  val drexContext = LocalContext.current
+  var didAutoOpenChat by rememberSaveable { mutableStateOf(false) }
+  val openMainChat: () -> Unit = {
+    val chatTask = modelManagerUiState.tasks.firstOrNull { it.id == BuiltInTaskId.LLM_CHAT }
+    if (chatTask != null) {
+      pickedTask = chatTask
+      enableModelListAnimation = false
+      navController.navigate(ROUTE_MODEL_LIST) {
+        launchSingleTop = true
+      }
+    }
+  }
+  LaunchedEffect(modelManagerUiState.tasks) {
+    if (!didAutoOpenChat && modelManagerUiState.tasks.isNotEmpty()) {
+      val prefs = drexContext.getSharedPreferences(DREX_ADMIN_PREFS, Context.MODE_PRIVATE)
+      if (prefs.getBoolean(KEY_DIRECT_CHAT_ON_LAUNCH, true)) {
+        val chatTask = modelManagerUiState.tasks.firstOrNull { it.id == BuiltInTaskId.LLM_CHAT }
+        if (chatTask != null) {
+          didAutoOpenChat = true
+          pickedTask = chatTask
+          enableModelListAnimation = false
+          navController.navigate(ROUTE_MODEL_LIST) {
+            launchSingleTop = true
+          }
+        }
+      } else {
+        didAutoOpenChat = true
+      }
+    }
+  }
+
+  DrexDrawerWrapper(
+    onMainChatClick = openMainChat,
+    onResetOrNewChatClick = {
+      navController.popBackStack(ROUTE_HOMESCREEN, inclusive = false)
+      openMainChat()
+    },
+  ) {
 
   NavHost(
     navController = navController,
@@ -606,6 +650,7 @@ fun GalleryNavHost(
         )
       }
     }
+  }
   }
 
   // Shown on top of whichever screen is active, since the app may skip the home screen at launch
