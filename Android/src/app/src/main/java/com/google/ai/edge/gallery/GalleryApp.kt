@@ -16,9 +16,13 @@
 
 package com.google.ai.edge.gallery
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.google.ai.edge.gallery.ui.drex.DrexSplashOverlay
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
 import com.google.ai.edge.gallery.ui.navigation.GalleryNavHost
 
@@ -28,5 +32,8 @@ fun GalleryApp(
   navController: NavHostController = rememberNavController(),
   modelManagerViewModel: ModelManagerViewModel,
 ) {
-  GalleryNavHost(navController = navController, modelManagerViewModel = modelManagerViewModel)
+  Box(modifier = Modifier.fillMaxSize()) {
+    GalleryNavHost(navController = navController, modelManagerViewModel = modelManagerViewModel)
+    DrexSplashOverlay()
+  }
 }
