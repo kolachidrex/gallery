@@ -18,5 +18,6 @@
 <paths>
     <cache-path
         name="cache_pictures"
-        path="images/" />
+        path="images/" /> <cache-path name="drex_updates" path="updates/" />
+ 
 </paths>
