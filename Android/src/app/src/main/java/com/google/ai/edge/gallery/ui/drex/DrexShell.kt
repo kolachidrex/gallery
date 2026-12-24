@@ -46,7 +46,7 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Refresh; import androidx.compose.material.icons.rounded.Add; import androidx.compose.material.icons.rounded.Logout; import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
@@ -375,89 +375,14 @@ fun DrexDrawerWrapper(
               },
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
-            DrexSectionHeader(title = "MORE")
-
-            DrexDrawerItem(
-              label = "Drex Pro Mode",
-              icon = Icons.Rounded.WorkspacePremium,
-              selected = proMode,
-              badgeText = if (proMode) "PRO" else "OFF",
-              onClick = {
-                proMode = !proMode
-                prefs.edit().putBoolean(KEY_PRO_MODE, proMode).apply()
-                Toast.makeText(
-                  context,
-                  if (proMode) "Drex Pro Mode Enabled" else "Drex Pro Mode Disabled",
-                  Toast.LENGTH_SHORT,
-                ).show()
-              },
-            )
-            DrexDrawerItem(
-              label = "Re-Tokens",
-              icon = Icons.Rounded.Tune,
-              selected = false,
-              onClick = {
-                activeDialog = DrexDialogType.RETOKENS
-                scope.launch { drawerState.close() }
-              },
-            )
-            DrexDrawerItem(
-              label = "Account",
-              icon = Icons.Rounded.Person,
-              selected = false,
-              onClick = {
-                activeDialog = DrexDialogType.ACCOUNT
-                scope.launch { drawerState.close() }
-              },
-            )
-            DrexDrawerItem(
-              label = "Admin",
-              icon = Icons.Rounded.Shield,
-              selected = false,
-              accentColor = DrexCrimsonAccent,
-              onClick = {
-                activeDialog = DrexDialogType.ADMIN
-                scope.launch { drawerState.close() }
-              },
-            )
+            Spacer(modifier = Modifier.height(14.dp)); HorizontalDivider(color = DrexRoyalGold.copy(alpha = 0.16f), thickness = 1.dp); Spacer(modifier = Modifier.height(14.dp)); DrexSectionHeader(title = "MORE"); DrexDrawerItem(label = "Drex Pro Mode", icon = Icons.Rounded.WorkspacePremium, selected = proMode, badgeText = if (proMode) "PRO" else "OFF", onClick = { proMode = !proMode; prefs.edit().putBoolean(KEY_PRO_MODE, proMode).apply(); Toast.makeText(context, if (proMode) "Drex Pro Mode Enabled" else "Drex Pro Mode Disabled", Toast.LENGTH_SHORT).show() }); DrexDrawerItem(label = "Re-Tokens", icon = Icons.Rounded.Tune, selected = false, onClick = { activeDialog = DrexDialogType.RETOKENS; scope.launch { drawerState.close() } }); DrexDrawerItem(label = "Admin", icon = Icons.Rounded.Shield, selected = false, accentColor = DrexRoyalGold, onClick = { activeDialog = DrexDialogType.ADMIN; scope.launch { drawerState.close() } }); DrexDrawerItem(label = "Account", icon = Icons.Rounded.Person, selected = false, onClick = { activeDialog = DrexDialogType.ACCOUNT; scope.launch { drawerState.close() } }); DrexDrawerItem(label = "Logout", icon = Icons.Rounded.Logout, selected = false, accentColor = DrexCrimsonAccent, onClick = { activeTab = "Main Chat"; proMode = false; prefs.edit().putBoolean(KEY_PRO_MODE, false).apply(); Toast.makeText(context, "Session reset", Toast.LENGTH_SHORT).show(); scope.launch { drawerState.close() }; onResetOrNewChatClick() }); Spacer(modifier = Modifier.height(14.dp)); HorizontalDivider(color = DrexRoyalGold.copy(alpha = 0.16f), thickness = 1.dp); Spacer(modifier = Modifier.height(14.dp)); DrexSectionHeader(title = "SIDE CHATS"); listOf("Luxury Brand Strategy", "Reel Hook Ideas", "Offline Coding Helper").forEach { title -> DrexDrawerItem(label = title, icon = Icons.Rounded.Chat, selected = activeTab == title, onClick = { activeTab = title; scope.launch { drawerState.close() }; onMainChatClick() }) }
           }
 
           Spacer(modifier = Modifier.height(12.dp))
           HorizontalDivider(color = DrexRoyalGold.copy(alpha = 0.16f), thickness = 1.dp)
           Spacer(modifier = Modifier.height(12.dp))
 
-          // Bottom row inside drawer
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-              DrexCircleActionButton(
-                icon = Icons.Rounded.Settings,
-                contentDescription = "Admin Settings",
-                onClick = {
-                  activeDialog = DrexDialogType.ADMIN
-                  scope.launch { drawerState.close() }
-                },
-              )
-              DrexCircleActionButton(
-                icon = Icons.Rounded.RestartAlt,
-                contentDescription = "Quick Reset / New Chat",
-                onClick = {
-                  activeTab = "Main Chat"
-                  scope.launch { drawerState.close() }
-                  onResetOrNewChatClick()
-                },
-              )
-            }
-            Text(
-              text = "v1.0 • Drex",
-              color = DrexMutedGold.copy(alpha = 0.65f),
-              fontSize = 11.sp,
-            )
-          }
+          /* Bottom bar: circular Settings gear, rounded Search pill, circular New Chat icon */ Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { DrexCircleActionButton(icon = Icons.Rounded.Settings, contentDescription = "Settings", onClick = { activeDialog = DrexDialogType.ADMIN; scope.launch { drawerState.close() } }); Surface(onClick = { Toast.makeText(context, "Search chats & tools", Toast.LENGTH_SHORT).show() }, modifier = Modifier.weight(1f).height(40.dp), shape = RoundedCornerShape(20.dp), color = DrexCardSurface, border = BorderStroke(1.dp, DrexRoyalGold.copy(alpha = 0.35f))) { Row(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) { Icon(imageVector = Icons.Rounded.Search, contentDescription = "Search", tint = DrexMutedGold, modifier = Modifier.size(18.dp)); Spacer(modifier = Modifier.width(6.dp)); Text(text = "Search", color = DrexMutedGold, fontSize = 13.sp, maxLines = 1) } }; DrexCircleActionButton(icon = Icons.Rounded.Add, contentDescription = "New Chat", onClick = { activeTab = "Main Chat"; scope.launch { drawerState.close() }; onResetOrNewChatClick() }) }
         }
       }
     },
