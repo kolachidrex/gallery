@@ -234,7 +234,7 @@ private enum class DrexDialogType {
   LIBRARY,
   RETOKENS,
   ACCOUNT,
-  ADMIN,
+  ADMIN, TRAIN_CHAT,
 }
 
 /**
@@ -323,7 +323,7 @@ fun DrexDrawerWrapper(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
           ) {
-            DrexSectionHeader(title = "TABS")
+            DrexSectionHeader(title = "TABS"); DrexDrawerItem(label = "Drex Chat (Train)", icon = Icons.Rounded.AutoAwesome, selected = activeTab == "Drex Chat (Train)", badgeText = "AI", accentColor = DrexRoyalGold, onClick = { activeTab = "Drex Chat (Train)"; activeDialog = DrexDialogType.TRAIN_CHAT; scope.launch { drawerState.close() } })
             DrexDrawerItem(
               label = "Main Chat",
               icon = Icons.Rounded.Chat,
@@ -442,6 +442,7 @@ fun DrexDrawerWrapper(
         prefs = prefs,
         onDismiss = { activeDialog = DrexDialogType.NONE },
       )
+    DrexDialogType.TRAIN_CHAT -> DrexTrainableChatDialog(onDismiss = { activeDialog = DrexDialogType.NONE })
     DrexDialogType.NONE -> Unit
   }
 }
