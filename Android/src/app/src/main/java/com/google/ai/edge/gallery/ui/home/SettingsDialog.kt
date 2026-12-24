@@ -400,67 +400,7 @@ fun SettingsDialog(
             }
           }
 
-          // Drex Updates.
-          Column(
-            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text(
-              "Drex Updates",
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-            )
-            Text(
-              updateStatus,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Button(
-              onClick = {
-                isCheckingUpdate = true
-                updateStatus = "Checking for updates..."
-                coroutineScope.launch {
-                  try {
-                    val latestName =
-                      withContext(Dispatchers.IO) {
-                        val apiUrl =
-                          Uri.Builder()
-                            .scheme("https")
-                            .authority("api.github.com")
-                            .appendEncodedPath("repos/kolachidrex/gallery/releases/latest")
-                            .build()
-                            .toString()
-                        val json = URL(apiUrl).readText()
-                        JSONObject(json).optString("name", "Unknown release")
-                      }
-                    updateStatus = "Latest: $latestName"
-                  } catch (e: Exception) {
-                    updateStatus = "Error checking updates: ${e.message ?: "Unknown error"}"
-                  } finally {
-                    isCheckingUpdate = false
-                  }
-                }
-              },
-              enabled = !isCheckingUpdate,
-            ) {
-              Text("Check for Drex Update")
-            }
-            OutlinedButton(
-              onClick = {
-                val downloadUri =
-                  Uri.Builder()
-                    .scheme("https")
-                    .authority("github.com")
-                    .appendEncodedPath(
-                      "kolachidrex/gallery/releases/latest/download/drex-latest.apk"
-                    )
-                    .build()
-                val intent = Intent(Intent.ACTION_VIEW, downloadUri)
-                context.startActivity(intent)
-              }
-            ) {
-              Text("Download Latest APK")
-            }
-          }
+          /* Drex Updates. */ com.google.ai.edge.gallery.ui.drex.DrexInAppUpdaterSection()
 
           // Third party licenses.
           Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
